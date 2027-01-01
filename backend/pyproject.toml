@@ -1,0 +1,72 @@
+[project]
+name = "class-accounting"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "aws-lambda-powertools>=3.42",
+    "google-auth[requests]>=2.40",
+    "psycopg[binary]>=3.3",
+]
+
+[project.scripts]
+manage = "class_accounting.entrypoints.manage:main"
+local-api = "class_accounting.entrypoints.local_api:main"
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.5",
+    "mypy>=1.18",
+    "pytest>=8.4",
+    "ruff>=0.14",
+    "squawk-cli>=2.77",
+    "types-requests>=2.32",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/class_accounting"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+packages = ["class_accounting"]
+mypy_path = "src"
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+# Clean architecture: each layer may only import the layers listed below it.
+[tool.importlinter]
+root_package = "class_accounting"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Dependencies point inwards"
+type = "layers"
+layers = [
+    "class_accounting.entrypoints",
+    "class_accounting.adapters",
+    "class_accounting.application",
+    "class_accounting.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Accounting rules know nothing about AWS, Google or the database"
+type = "forbidden"
+source_modules = ["class_accounting.domain", "class_accounting.application"]
+forbidden_modules = ["aws_lambda_powertools", "google", "psycopg", "requests"]
+
+[[tool.importlinter.contracts]]
+name = "The published app cannot load the test sign-in"
+type = "forbidden"
+source_modules = ["class_accounting.entrypoints.lambda_api", "class_accounting.entrypoints.api"]
+forbidden_modules = ["class_accounting.entrypoints.local_api"]
