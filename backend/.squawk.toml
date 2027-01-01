@@ -1,0 +1,6 @@
+pg_version = "17.0"
+# dbmate runs each migration in a transaction.
+assume_in_transaction = true
+
+# Session counts and numbers are nowhere near two billion.
+excluded_rules = ["prefer-bigint-over-int"]

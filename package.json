@@ -1,0 +1,18 @@
+{
+  "name": "class-accounting",
+  "private": true,
+  "workspaces": ["frontend"],
+  "scripts": {
+    "db:start": "docker compose up -d --wait",
+    "db:check": "uv run --project backend manage check",
+    "db:migrate": "uv run --project backend manage migrate",
+    "add-accountant": "uv run --project backend manage add-accountant",
+    "types": "uv run --project backend manage types",
+    "dev": "concurrently -k -n api,web \"npm run dev:api\" \"npm run dev -w frontend\"",
+    "dev:api": "uv run --project backend local-api"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "dbmate": "^2.39.0"
+  }
+}

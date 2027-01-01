@@ -1,0 +1,18 @@
+# The local database. Production uses Neon.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: class_accounting
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "class_accounting"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  postgres-data:
